@@ -14,14 +14,11 @@
 # see <http://www.gnu.org/licenses/>.
 
 from argparse import FileType
-from datetime import datetime
 
 from OpenSSL import crypto
 
-from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from django_ca.models import Certificate
 from django_ca.crl import get_crl
 
 # We need a two-letter year, otherwise OCSP doesn't work
@@ -52,36 +49,3 @@ class Command(BaseCommand):
 
         crl = get_crl(**kwargs).decode('utf-8')
         path.write(crl)
-
-        now = datetime.utcnow()
-
-        # Write index file (required by "openssl ocsp")
-        with open(settings.CA_INDEX, 'w') as index_file:
-            for cert in Certificate.objects.all():
-                revocation = ''
-                if cert.expires < now:
-                    status = 'E'
-                elif cert.revoked:
-                    status = 'R'
-
-                    revocation = cert.revoked_date.strftime(date_format)
-                    if cert.revoked_reason:
-                        revocation += ',%s' % cert.revoked_reason
-                else:
-                    status = 'V'
-
-                # Format see: http://pki-tutorial.readthedocs.org/en/latest/cadb.html
-                index_file.write('%s\n' % '\t'.join([
-                    status,
-                    cert.x509.get_notAfter().decode('utf-8'),
-                    revocation,
-                    cert.serial,
-                    'unknown',  # we don't save to any file
-                    cert.distinguishedName,
-                ]))
-
-        # Write cafile (required by "openssl ocsp")
-        with open(settings.CA_CRT) as ca_file, open(settings.CA_FILE_PEM, 'w') as out:
-            ca = ca_file.read()
-            out.write(ca)
-            out.write(crl)
