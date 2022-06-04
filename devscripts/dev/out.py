@@ -24,6 +24,12 @@ def err(msg):
     return 1
 
 
+def info(msg):
+    """Print warning message."""
+    print(colored("[INFO]", "magenta"), msg)
+    return 0
+
+
 def warn(msg):
     """Print warning message."""
     print(colored("[WARN]", "yellow", attrs=["bold"]), msg)
@@ -32,5 +38,5 @@ def warn(msg):
 
 def ok(msg):  # pylint: disable=invalid-name
     """Print success message."""
-    print(colored("[OK]", "green"), msg)
+    print(colored("[OKAY]", "green"), msg)
     return 0
