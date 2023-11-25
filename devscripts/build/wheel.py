@@ -31,6 +31,9 @@ class Command(DevCommand):
     modules = (("django_ca", "django-ca"),)
     django_ca: ModuleType
 
+    def add_arguments(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--upload", default=False, action="store_true", help="Upload Wheel to to PyPI.")
+
     def handle(self, args: argparse.Namespace) -> None:
         release = self.django_ca.__version__
         destination_dir = config.ROOT_DIR / "dist"
@@ -47,3 +50,6 @@ class Command(DevCommand):
         )
         self.docker_run(image, volumes=[f"{destination_dir}:/dist/"], user=f"{os.getuid()}:{os.getgid()}")
         ok(f"Built Wheel in {destination_dir}")
+
+        if args.upload:
+            self.run("twine", "upload", "dist/*")
