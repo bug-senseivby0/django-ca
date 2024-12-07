@@ -11,7 +11,7 @@
 # You should have received a copy of the GNU General Public License along with django-ca. If not, see
 # <http://www.gnu.org/licenses/>.
 
-"""HSM backend module."""
+"""Key backend using HSMs."""
 
 from django_ca.key_backends.hsm.backend import HSMBackend
 from django_ca.key_backends.hsm.ocsp_backend import HSMOCSPBackend
